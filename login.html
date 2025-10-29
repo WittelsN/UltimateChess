@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login – Ultimate Chess</title>
+<link rel="stylesheet" href="assets/css/styles.css">
+<div class="auth-wrap">
+  <div class="card">
+    <h1>Welcome back</h1>
+    <p class="sub">Log in to continue</p>
+
+    <form class="form" method="post" action="php/login.php">
+      <label class="input"><input name="username" placeholder="Username" required></label>
+      <label class="input"><input name="password" type="password" placeholder="Password" required></label>
+      <div class="actions">
+        <button class="btn">Login</button>
+        <div class="helper">
+          <span>New here?</span>
+          <a href="register.html">Create an account</a>
+        </div>
+      </div>
+    </form>
+
+    <p id="msg" class="msg err"></p>
+    <div class="footer">Ultimate Chess</div>
+  </div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  if(q.get('err')) document.getElementById('msg').textContent = q.get('err');
+</script>

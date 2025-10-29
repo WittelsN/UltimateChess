@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact – Ultimate Chess</title>
+<link rel="stylesheet" href="/ultimate_chess/assets/css/styles.css">
+
+<header class="header">
+  <h1 class="logo">Ultimate Chess</h1>
+  <nav class="navbar">
+    <a href="index.html">Home</a>
+    <a href="play.html">Play Online</a>
+    <a href="leaderboard.html">Leaderboard</a>
+    <a href="tutorials.html">Tutorials</a>
+    <a href="profile.html">Profile</a>
+    <a href="about.html">About Us</a>
+    <a href="contact.html" class="active">Contact</a>
+  </nav>
+</header>
+
+<main class="content">
+  <section class="card" style="margin:0 auto;max-width:500px">
+    <h1>Contact Us</h1>
+    <p class="sub">We’d love to hear from you! Fill in your details below.</p>
+
+    <form id="contactForm" class="form">
+      <label class="input"><input name="name" placeholder="Full Name" required></label>
+      <label class="input"><input name="email" type="email" placeholder="Email Address" required></label>
+      <label class="input">
+        <textarea name="message" placeholder="Your message..." rows="4" required style="all:unset;width:100%;font-size:14px"></textarea>
+      </label>
+      <div class="actions">
+        <button class="btn" type="submit">Send Message</button>
+      </div>
+      <p id="msg" class="msg"></p>
+    </form>
+  </section>
+</main>
+
+<footer class="site-footer">© 2025 Ultimate Chess. All Rights Reserved.</footer>
+
+<script>
+document.getElementById('contactForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const form = Object.fromEntries(new FormData(e.target));
+  const r = await fetch('php/contact.php',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(form)
+  });
+  const res = await r.json().catch(()=>({success:false,message:'server error'}));
+  const el = document.getElementById('msg');
+  el.className = 'msg ' + (res.success ? 'ok' : 'err');
+  el.textContent = res.message || (res.success?'Message sent successfully.':'Failed to send message.');
+  if(res.success) e.target.reset();
+});
+</script>

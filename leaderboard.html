@@ -1,0 +1,88 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leaderboard – Ultimate Chess</title>
+<link rel="stylesheet" href="/ultimate_chess/assets/css/styles.css">
+
+<header class="header">
+  <h1 class="logo">Ultimate Chess</h1>
+  <nav class="navbar">
+    <a href="index.html">Home</a>
+    <a href="play.html">Play Online</a>
+    <a href="leaderboard.html" class="active">Leaderboard</a>
+    <a href="tutorials.html">Tutorials</a>
+    <a href="profile.html">Profile</a>
+    <a href="about.html">About Us</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<main class="content" style="max-width:1200px;margin:0 auto">
+  <section class="card" style="margin:0 auto;max-width:1000px">
+    <h1 style="margin-bottom:10px">Top 10 Players (ELO)</h1>
+    <p class="sub">Ranked by highest ELO. Ties broken by wins.</p>
+
+    <table id="lb" style="width:100%; border-collapse:collapse; margin-top:20px">
+      <thead>
+        <tr>
+          <th style="text-align:left;padding:12px;border-bottom:1px solid rgba(255,255,255,.08)">#</th>
+          <th style="text-align:left;padding:12px;border-bottom:1px solid rgba(255,255,255,.08)">Username</th>
+          <th style="text-align:right;padding:12px;border-bottom:1px solid rgba(255,255,255,.08)">ELO</th>
+          <th style="text-align:right;padding:12px;border-bottom:1px solid rgba(255,255,255,.08)">Wins</th>
+          <th style="text-align:right;padding:12px;border-bottom:1px solid rgba(255,255,255,.08)">Losses</th>
+          <th style="text-align:right;padding:12px;border-bottom:1px solid rgba(255,255,255,.08)">Matches</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <p id="msg" class="msg" style="margin-top:10px"></p>
+  </section>
+</main>
+
+<footer class="site-footer">© 2025 Ultimate Chess. All Rights Reserved.</footer>
+
+<script>
+async function loadLB(){
+  const msg = document.getElementById('msg');
+  try{
+    const r = await fetch('php/leaderboard.php', { credentials:'include', cache:'no-store' });
+    const res = await r.json();
+    if(!res.success){ msg.className='msg err'; msg.textContent=res.message||'Failed to load leaderboard'; return; }
+
+    // API returns {players:[...]} (fallback to rows if older)
+    let rows = res.players || res.rows || [];
+    // Derive matches if API didn’t provide it
+    rows = rows.map(p => ({
+      username: p.username,
+      elo: Number(p.elo ?? 1200),
+      wins: Number(p.wins ?? 0),
+      losses: Number(p.losses ?? 0),
+      matches: Number(p.matches ?? ((Number(p.wins ?? 0)) + (Number(p.losses ?? 0))))
+    }));
+
+    // Ensure order by Elo desc, tie-break by wins desc, then username asc
+    rows.sort((a,b)=> b.elo - a.elo || b.wins - a.wins || a.username.localeCompare(b.username));
+
+    const top = rows.slice(0,10);
+    const tb = document.querySelector('#lb tbody');
+    tb.innerHTML = '';
+    top.forEach((row, i)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="padding:12px;border-bottom:1px solid rgba(255,255,255,.05)">${i+1}</td>
+        <td style="padding:12px;border-bottom:1px solid rgba(255,255,255,.05)">${row.username}</td>
+        <td style="padding:12px;text-align:right;border-bottom:1px solid rgba(255,255,255,.05)">${row.elo}</td>
+        <td style="padding:12px;text-align:right;border-bottom:1px solid rgba(255,255,255,.05)">${row.wins}</td>
+        <td style="padding:12px;text-align:right;border-bottom:1px solid rgba(255,255,255,.05)">${row.losses}</td>
+        <td style="padding:12px;text-align:right;border-bottom:1px solid rgba(255,255,255,.05)">${row.matches}</td>
+      `;
+      tb.appendChild(tr);
+    });
+    if(top.length===0){ msg.className='msg'; msg.textContent='No players yet.'; }
+  }catch(e){
+    msg.className='msg err'; msg.textContent='Failed to load leaderboard';
+  }
+}
+loadLB();
+</script>

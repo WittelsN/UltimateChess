@@ -1,0 +1,323 @@
+<!-- File: play.html -->
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play Online – Ultimate Chess</title>
+<link rel="stylesheet" href="/ultimate_chess/assets/css/styles.css">
+
+<header class="header">
+  <h1 class="logo">Ultimate Chess</h1>
+  <nav class="navbar">
+    <a href="index.html">Home</a>
+    <a href="play.html" class="active">Play Online</a>
+    <a href="leaderboard.html">Leaderboard</a>
+    <a href="tutorials.html">Tutorials</a>
+    <a href="profile.html">Profile</a>
+    <a href="about.html">About Us</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<main class="content" style="max-width:1100px;margin:0 auto">
+  <section class="card" style="margin:0 auto;max-width:1000px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h1 style="margin:0">Play Online</h1>
+      <div id="you" class="sub"></div>
+    </div>
+    <p class="sub" id="status">Find an opponent and start a real-time match.</p>
+
+    <div id="gameUI" style="gap:24px;flex-wrap:wrap;align-items:flex-start;margin-top:18px;display:flex">
+      <div id="board" style="display:none;grid-template-columns:repeat(8,60px);grid-template-rows:repeat(8,60px);border:1px solid #1f2b46;border-radius:8px;overflow:hidden"></div>
+      <div style="flex:1;min-width:280px">
+        <div class="feature-card">
+          <h3>Match</h3>
+          <div id="clocks" class="sub" style="display:none;margin-bottom:8px">
+            <span>White: <span id="wClock">15:00</span></span>
+            &nbsp;|&nbsp;
+            <span>Black: <span id="bClock">15:00</span></span>
+          </div>
+          <p id="matchInfo" class="sub">Not in queue.</p>
+          <div class="actions" style="margin-top:12px">
+            <button id="queueBtn" class="btn">Find Opponent</button>
+            <button id="leaveBtn" class="btn" style="background:#6b7280;display:none">Leave Queue</button>
+            <button id="resignBtn" class="btn" style="background:#ef4444;display:none">Resign</button>
+          </div>
+        </div>
+        <div class="feature-card" style="margin-top:16px">
+          <h3>Moves</h3>
+          <ol id="movelist" style="margin:8px 0 0 18px;max-height:220px;overflow:auto"></ol>
+        </div>
+      </div>
+    </div>
+    <p id="msg" class="msg" style="margin-top:12px"></p>
+  </section>
+</main>
+
+<footer class="site-footer">© 2025 Ultimate Chess. All Rights Reserved.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+const boardEl=document.getElementById('board');
+const statusEl=document.getElementById('status');
+const matchInfoEl=document.getElementById('matchInfo');
+const movelistEl=document.getElementById('movelist');
+const queueBtn=document.getElementById('queueBtn');
+const leaveBtn=document.getElementById('leaveBtn');
+const resignBtn=document.getElementById('resignBtn');
+const youEl=document.getElementById('you');
+const wClockEl=document.getElementById('wClock');
+const bClockEl=document.getElementById('bClock');
+const clocksWrap=document.getElementById('clocks');
+
+let myUid=null, matchId=null, myColor=null;
+let polling=null, isSubmitting=false, shownResult=false;
+let isQueued=false, isActiveGame=false;
+let queueUiLockUntil=0, awaitingQueueAck=false, hardQueued=false, queuedFalseStreak=0;
+
+let srvWhiteMs=900000, srvBlackMs=900000, lastSync=0, runningTurn='w';
+const PIECES = { k:'♔', q:'♕', r:'♖', b:'♗', n:'♘', p:'♙', K:'♚', Q:'♛', R:'♜', B:'♝', N:'♞', P:'♟' };
+const sqColors=['#1f2b46','#94a3b8'];
+let game=new Chess(), selected=null, legalTargets=[];
+
+function fmt(ms){const s=Math.max(0,Math.floor(ms/1000));const m=Math.floor(s/60),r=s%60;return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0');}
+
+function renderClocks(now=Date.now()){
+  let w=srvWhiteMs,b=srvBlackMs;
+  if(matchId&&lastSync){const e=Math.max(0,now-lastSync); if(runningTurn==='w') w=Math.max(0,srvWhiteMs-e); else b=Math.max(0,srvBlackMs-e);}
+  wClockEl.textContent=fmt(w); bClockEl.textContent=fmt(b);
+  // Detect timeout and notify server
+if (matchId && isActiveGame && (w <= 0 || b <= 0)) {
+  fetch('php/timeout.php', {
+    method: 'POST',
+    credentials: 'include',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ match_id: matchId })
+  }).then(r => r.json()).then(res => {
+    if (res && res.success && !res.no_timeout) {
+      isActiveGame = false;
+      matchInfoEl.textContent = 'Game over (timeout).';
+    }
+  }).catch(()=>{});
+}
+
+}
+setInterval(renderClocks,250);
+
+(async function init(){
+  const r=await fetch('php/me.php',{credentials:'include',cache:'no-store'});
+  const data=await r.json().catch(()=>({}));
+  if(!data.auth){ location.href='login.html?err=Please%20log%20in'; return; }
+  myUid=data.user.id; youEl.textContent=`Logged in as ${data.user.username}`;
+  initEmptyBoard(); resetLobbyUI(); startPolling();
+})();
+
+function initEmptyBoard(){
+  boardEl.innerHTML='';
+  for(let r=8;r>=1;r--){for(let f=0;f<8;f++){const d=document.createElement('div');
+    d.style.cssText='display:flex;align-items:center;justify-content:center;font-size:34px;user-select:none';
+    d.style.background=sqColors[(r+f)%2];
+    const sq='abcdefgh'[f]+r; d.dataset.sq=sq; d.addEventListener('click',()=>onSquareClick(sq));
+    boardEl.appendChild(d);}}
+  renderBoard();
+}
+function renderBoard(){
+  for(const el of boardEl.children){const p=game.get(el.dataset.sq); el.textContent=p?(PIECES[p.color==='w'?p.type.toUpperCase():p.type]||''):''; el.style.outline='none';}
+  highlightTurn(); updateMovesList();
+}
+function updateMovesList(){const h=game.history({verbose:true}); movelistEl.innerHTML=''; h.forEach((m,i)=>{const li=document.createElement('li'); li.textContent=`${i+1}. ${m.san}`; movelistEl.appendChild(li);});}
+function highlightTurn(){
+  if(!(isActiveGame&&matchId&&myColor)){ statusEl.textContent='Find an opponent and start a real-time match.'; return; }
+  const t=game.turn(); statusEl.textContent=(t==='w'?'White':'Black')+(myColor===t?' • Your turn':' • Opponent\'s turn');
+}
+function onSquareClick(sq){
+  if(!matchId || !myColor || !isActiveGame) return;
+  if(game.turn() !== myColor) return;
+
+  const p = game.get(sq);
+
+  if(!selected){
+    if(p && p.color === myColor){
+      selected = sq;
+      legalTargets = (game.moves({square:sq,verbose:true})||[]).map(m=>m.to);
+    } else { selected=null; legalTargets=[]; }
+    renderBoard(); return;
+  }
+
+  const src = game.get(selected);
+  if(!src || src.color !== myColor){ selected=null; legalTargets=[]; renderBoard(); return; }
+
+  if(legalTargets.includes(sq)){
+    const mv = game.move({from:selected,to:sq,promotion:'q'});
+    selected=null; legalTargets=[]; renderBoard();
+    if(mv) afterLocalMove();
+    return;
+  }
+
+  if(p && p.color === myColor){
+    selected = sq;
+    legalTargets = (game.moves({square:sq,verbose:true})||[]).map(m=>m.to);
+  } else { selected=null; legalTargets=[]; }
+  renderBoard();
+}
+
+
+queueBtn.addEventListener('click', async (e)=>{
+  e.preventDefault();
+  try{
+    const r = await fetch('php/queue_join.php', { method:'POST', credentials:'include', cache:'no-store' });
+    const res = await r.json().catch(()=>({ success:false }));
+    if(res.success){
+      matchInfoEl.textContent = 'You are in queue.';
+    }else{
+      matchInfoEl.textContent = 'Failed to queue.';
+    }
+  }catch{
+    matchInfoEl.textContent = 'Failed to queue.';
+  }
+});
+
+
+leaveBtn.addEventListener('click', async ()=>{
+  queueUiLockUntil=0; awaitingQueueAck=false; hardQueued=false;
+  try{ await fetch('php/leave_queue.php',{method:'POST',credentials:'include'});}catch{}
+  isQueued=false; resetLobbyUI();
+});
+
+resignBtn.addEventListener('click', async ()=>{
+  if(!matchId || !myColor) return;
+  resignBtn.disabled = true;
+  try{
+    const r = await fetch('php/finish.php', {
+      method:'POST',
+      credentials:'include',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ match_id: matchId, result: 'resign', loser: myColor })
+    });
+    const res = await r.json().catch(()=>({success:false}));
+    if(res.success){
+      // Resigner goes to profile page
+      location.href = 'profile.html';
+    }else{
+      resignBtn.disabled = false;
+    }
+  }catch{
+    resignBtn.disabled = false;
+  }
+});
+
+
+function resetLobbyUI(){
+  boardEl.style.display='none';
+  queueBtn.style.display='inline-block'; queueBtn.disabled=false; queueBtn.textContent='Find Opponent';
+  leaveBtn.style.display='none'; resignBtn.style.display='none';
+  matchInfoEl.textContent='Not in queue.'; statusEl.textContent='Find an opponent and start a real-time match.';
+  document.body.classList.add('pregame'); isActiveGame=false;
+}
+
+function startPolling(){ if(polling) return; polling=setInterval(()=>pollOnce(false),750); setTimeout(()=>pollOnce(false),800);}
+async function pollOnce(force){
+  if(awaitingQueueAck) return;
+  if(!force && Date.now() < queueUiLockUntil) return;
+
+  const r = await fetch('php/game_state.php?t=' + Date.now(), { credentials:'include', cache:'no-store' });
+  const res = await r.json().catch(() => ({ success:false }));
+  if(!res.success) return;
+
+  const m = res.match;
+  if(!m){
+    // if we were in a game before and it vanished -> send to home
+    if (matchId) { location.href = 'index.html'; return; }
+
+    const queuedLike = hardQueued || res.queued || (Date.now() < queueUiLockUntil);
+    if (queuedLike){
+      queueBtn.style.display='none'; leaveBtn.style.display='inline-block';
+    } else {
+      resetLobbyUI();
+    }
+    return;
+  }
+
+  const phase = (m.status || '').toLowerCase();
+  if(phase === 'active' || phase === 'waiting'){
+    // Active game view
+    matchId = Number(m.id);
+    const wid = Number(m.white_id);
+    const bid = Number(m.black_id);
+    const me  = Number(res.me_id);
+    myColor = res.my_color || null;
+    
+
+    isActiveGame = (phase === 'active');
+    // Load FEN from matches table
+    try {
+      const tmp = new Chess();
+      if (tmp.load((res.state && res.state.fen) || m.fen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1')) {
+        game = tmp;
+      }
+    } catch {}
+
+    
+    // normalize numbers from server
+const wms = Number.isFinite(Number(m.w_time_ms)) ? Number(m.w_time_ms) : 900000;
+const bms = Number.isFinite(Number(m.b_time_ms)) ? Number(m.b_time_ms) : 900000;
+const turnFromServer = ((res.state && res.state.turn) || m.turn || 'w').toLowerCase();
+
+// Only resync clocks when server values or turn actually change
+if (wms !== srvWhiteMs || bms !== srvBlackMs || turnFromServer !== runningTurn) {
+  srvWhiteMs = wms;
+  srvBlackMs = bms;
+  runningTurn = turnFromServer;
+  lastSync = Date.now();           // set ONLY when server state changes
+}
+
+
+    const colorLabel = myColor === 'w' ? 'White' : 'Black';
+    matchInfoEl.textContent = `You are ${colorLabel}. Match started.`;
+    boardEl.style.display = 'grid'; clocksWrap.style.display = 'block';
+    queueBtn.style.display = 'none'; leaveBtn.style.display = 'none'; resignBtn.style.display = 'inline-block';
+    document.body.classList.remove('pregame'); renderBoard(); return;
+  }
+
+  // finished → lobby handled elsewhere if needed
+  resetLobbyUI();
+}
+
+
+async function afterLocalMove(){
+  if(!matchId) return;
+  const fen = game.fen();
+  try{
+    const r = await fetch('php/move.php', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ match_id: matchId, fen })
+    });
+    const res = await r.json().catch(()=>({success:false}));
+
+    if(!res.success){
+      // revert local move on failure
+      game.undo();
+      renderBoard();
+      return;
+    }
+
+    if(res.finished){
+      matchInfoEl.textContent = `Game over (${res.result}).`;
+      isActiveGame = false;
+      return;
+    }
+
+    // sync timers and turn
+    if(typeof res.w_ms === 'number') srvWhiteMs = res.w_ms;
+    if(typeof res.b_ms === 'number') srvBlackMs = res.b_ms;
+    runningTurn = game.turn(); // chess.js already flipped turn locally
+    lastSync = Date.now();
+    highlightTurn();
+  }catch{
+    game.undo();
+    renderBoard();
+  }
+}
+
+</script>

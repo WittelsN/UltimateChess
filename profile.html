@@ -1,0 +1,85 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profile – Ultimate Chess</title>
+<link rel="stylesheet" href="/ultimate_chess/assets/css/styles.css">
+
+<header class="header">
+  <h1 class="logo">Ultimate Chess</h1>
+  <nav class="navbar">
+    <a href="index.html">Home</a>
+    <a href="play.html">Play Online</a>
+    <a href="leaderboard.html">Leaderboard</a>
+    <a href="tutorials.html">Tutorials</a>
+    <a href="profile.html" class="active">Profile</a>
+    <a href="about.html">About Us</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<main class="content" style="max-width:800px">
+  <section class="card" style="margin:0 auto">
+    <h1>My Profile</h1>
+    <p class="sub">Account details and security</p>
+
+    <div class="form">
+      <label class="input"><input id="pf-username" readonly></label>
+<label class="input"><input id="pf-email" type="email" readonly></label>
+<label class="input"><input id="pf-elo" readonly placeholder="Elo Rating"></label>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div class="feature-card" style="flex:1">
+          <h3>Matches</h3><p id="pf-matches">0</p>
+        </div>
+        <div class="feature-card" style="flex:1">
+          <h3>Wins</h3><p id="pf-wins">0</p>
+        </div>
+        <div class="feature-card" style="flex:1">
+          <h3>Losses</h3><p id="pf-losses">0</p>
+        </div>
+      </div>
+    </div>
+
+    <h1 style="margin-top:22px">Change Password</h1>
+    <form id="pwdForm" class="form">
+      <label class="input"><input name="old_password" type="password" placeholder="Current password" required></label>
+      <label class="input"><input name="new_password" type="password" placeholder="New password (min 6)" minlength="6" required></label>
+      <label class="input"><input name="confirm" type="password" placeholder="Confirm new password" minlength="6" required></label>
+      <div class="actions">
+        <button class="btn">Update Password</button>
+        <a class="btn" style="background:#374151;text-align:center" href="php/logout.php">Logout</a>
+      </div>
+      <p id="pwdMsg" class="msg"></p>
+    </form>
+  </section>
+</main>
+
+<footer class="site-footer">© 2025 Ultimate Chess. All Rights Reserved.</footer>
+
+<script>
+(async function loadProfile(){
+  const r = await fetch('php/me.php',{credentials:'include'});
+  const data = await r.json().catch(()=>({}));
+  if(!data.auth){ location.href = 'login.html?err=Please%20log%20in'; return; }
+  document.getElementById('pf-username').value = data.user.username;
+  document.getElementById('pf-email').value = data.user.email;
+  document.getElementById('pf-elo').value = data.user.elo ?? 1200;
+  document.getElementById('pf-matches').textContent = data.user.matches ?? 0;
+  document.getElementById('pf-wins').textContent = data.user.wins ?? 0;
+  document.getElementById('pf-losses').textContent = data.user.losses ?? 0;
+})();
+
+
+document.getElementById('pwdForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const form = Object.fromEntries(new FormData(e.target));
+  const r = await fetch('php/update_password.php',{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(form), credentials:'include'
+  });
+  const res = await r.json().catch(()=>({success:false,message:'server error'}));
+  const el = document.getElementById('pwdMsg');
+  el.className = 'msg ' + (res.success ? 'ok' : 'err');
+  el.textContent = res.message || (res.success?'Password updated':'Update failed');
+  if(res.success) e.target.reset();
+});
+</script>

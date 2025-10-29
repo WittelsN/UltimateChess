@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Register – Ultimate Chess</title>
+<link rel="stylesheet" href="assets/css/styles.css">
+<div class="auth-wrap">
+  <div class="card">
+    <h1>Create account</h1>
+    <p class="sub">Join and start playing</p>
+
+    <form class="form" method="post" action="php/register.php">
+      <label class="input"><input name="username" placeholder="Username" required></label>
+      <label class="input"><input name="email" type="email" placeholder="Email" required></label>
+      <label class="input"><input name="password" type="password" placeholder="Password (min 6 chars)" minlength="6" required></label>
+      <label class="input"><input name="confirm" type="password" placeholder="Confirm password" minlength="6" required></label>
+      <div class="actions">
+        <button class="btn">Register</button>
+        <div class="helper">
+          <span>Already have an account?</span>
+          <a href="login.html">Sign in</a>
+        </div>
+      </div>
+    </form>
+
+    <p id="err" class="msg err"></p>
+    <p id="ok" class="msg ok"></p>
+    <div class="footer">Ultimate Chess</div>
+  </div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  if(q.get('err')) document.getElementById('err').textContent = q.get('err');
+  if(q.get('reg')==='ok') document.getElementById('ok').textContent = 'Registered. You can log in.';
+</script>

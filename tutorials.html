@@ -1,0 +1,190 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tutorials – Ultimate Chess</title>
+<link rel="stylesheet" href="/ultimate_chess/assets/css/styles.css">
+
+<header class="header">
+  <h1 class="logo">Ultimate Chess</h1>
+  <nav class="navbar">
+    <a href="index.html">Home</a>
+    <a href="play.html">Play Online</a>
+    <a href="leaderboard.html">Leaderboard</a>
+    <a href="tutorials.html" class="active">Tutorials</a>
+    <a href="profile.html">Profile</a>
+    <a href="about.html">About Us</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<main class="content" style="max-width:900px;margin:0 auto">
+  <section class="card" style="margin:0 auto">
+    <h1>Chess Tutorials</h1>
+    <p class="sub">Expand sections to learn. Start from the basics and work down.</p>
+
+    <div class="accordion" style="display:grid;gap:12px">
+      <!-- Basics & Rules -->
+      <details class="acc">
+        <summary class="acc-sum">1) Board, Setup, and Objective</summary>
+        <div class="acc-body">
+          <p>The board has 64 squares. White starts on ranks 1–2, Black on 7–8. Light on right. Objective: checkmate the king.</p>
+          <ul>
+            <li>White moves first.</li>
+            <li>No piece may move through other pieces except the knight.</li>
+            <li>Checkmate ends the game immediately.</li>
+          </ul>
+        </div>
+      </details>
+
+      <!-- Piece Movement -->
+      <details class="acc">
+        <summary class="acc-sum">2) Piece Movement</summary>
+        <div class="acc-body">
+          <ul>
+            <li><b>Pawns</b>: forward 1, from start 2; capture diagonally; promotion on last rank; en passant applies.</li>
+            <li><b>Knights</b>: L-shape, can jump.</li>
+            <li><b>Bishops</b>: diagonals any distance.</li>
+            <li><b>Rooks</b>: ranks/files any distance.</li>
+            <li><b>Queen</b>: rook + bishop moves.</li>
+            <li><b>King</b>: one square any direction; special move castling.</li>
+          </ul>
+        </div>
+      </details>
+
+      <!-- Special Rules -->
+      <details class="acc">
+        <summary class="acc-sum">3) Special Rules: Castling, En Passant, Promotion</summary>
+        <div class="acc-body">
+          <p><b>Castling</b>: king two squares toward rook; rook hops over. Conditions: no pieces in between, not in check, king/that rook not moved, king cannot pass through check.</p>
+          <p><b>En Passant</b>: capture a pawn that just moved two squares as if it moved one (only on the next move).</p>
+          <p><b>Promotion</b>: pawn reaching last rank becomes queen/rook/bishop/knight.</p>
+        </div>
+      </details>
+
+      <!-- Opening Principles -->
+      <details class="acc">
+        <summary class="acc-sum">4) Opening Principles</summary>
+        <div class="acc-body">
+          <ul>
+            <li>Control the center (e4/d4 … e5/d5).</li>
+            <li>Develop minor pieces early (knights before bishops is common).</li>
+            <li>Castle for king safety and connect rooks.</li>
+            <li>Avoid moving the same piece many times without purpose.</li>
+          </ul>
+          <p><b>Starter lines</b>: Italian Game, Queen’s Gambit, Sicilian (principle-driven learning).</p>
+        </div>
+      </details>
+
+      <!-- Tactics -->
+      <details class="acc">
+        <summary class="acc-sum">5) Core Tactics</summary>
+        <div class="acc-body">
+          <ul>
+            <li>Pins and Skewers</li>
+            <li>Forks</li>
+            <li>Discovered attack/check</li>
+            <li>Double attack</li>
+            <li>Removing the defender / Deflection</li>
+          </ul>
+          <p>Train by solving daily tactic puzzles and reviewing missed motifs.</p>
+        </div>
+      </details>
+
+      <!-- Checkmates -->
+      <details class="acc">
+        <summary class="acc-sum">6) Checkmate Patterns</summary>
+        <div class="acc-body">
+          <ul>
+            <li>Back-rank mate</li>
+            <li>Smothered mate</li>
+            <li>Arabian mate</li>
+            <li>Greco’s mate</li>
+            <li>Epaulette mate</li>
+          </ul>
+          <p>Memorize patterns to convert advantages efficiently.</p>
+        </div>
+      </details>
+
+      <!-- Endgames -->
+      <details class="acc">
+        <summary class="acc-sum">7) Essential Endgames</summary>
+        <div class="acc-body">
+          <ul>
+            <li>King + pawn vs king (opposition, square of the pawn)</li>
+            <li>Basic mates: KQ vs K, KR vs K</li>
+            <li>Lucena and Philidor positions (rook endings)</li>
+          </ul>
+          <p>Activate the king early in endgames. Rooks belong behind passed pawns.</p>
+        </div>
+      </details>
+
+      <!-- Notation & Time Controls -->
+      <details class="acc">
+        <summary class="acc-sum">8) Algebraic Notation & Time Controls</summary>
+        <div class="acc-body">
+          <p><b>Notation</b>: files a–h, ranks 1–8; piece letters N, B, R, Q, K; pawn moves omit letter; x for capture; + check; # mate; O-O/O-O-O castling.</p>
+          <p><b>Time</b>: blitz (3–5m), rapid (10–25m), classical (30m+), increment adds seconds per move.</p>
+        </div>
+      </details>
+
+      <!-- Improvement Plan -->
+      <details class="acc">
+        <summary class="acc-sum">9) Practical Improvement Plan</summary>
+        <div class="acc-body">
+          <ul>
+            <li>Openings: principles + 2 main lines as White/Black.</li>
+            <li>Tactics: 15–30 mins daily.</li>
+            <li>Analyze your games, focus on blunders and time usage.</li>
+            <li>Endgames: study weekly key positions.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">© 2025 Ultimate Chess. All Rights Reserved.</footer>
+
+<script>
+  // Optional: allow only one open at a time (true accordion behavior)
+  document.querySelectorAll('.accordion details').forEach(d=>{
+    d.addEventListener('toggle', e=>{
+      if(d.open){
+        document.querySelectorAll('.accordion details').forEach(o=>{
+          if(o!==d) o.open=false;
+        });
+      }
+    });
+  });
+</script>
+
+<style>
+/* Lightweight styling for the accordion using existing theme */
+.acc{
+  background: rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;
+  overflow:hidden;
+}
+.acc-sum{
+  cursor:pointer;
+  list-style:none;
+  padding:16px 18px;
+  font-weight:600;
+  position:relative;
+}
+.acc-sum::-webkit-details-marker{display:none}
+.acc[open] .acc-sum{background:rgba(255,255,255,.03)}
+.acc-sum:after{
+  content:"+";
+  position:absolute; right:16px; top:50%; transform:translateY(-50%);
+  color:#aad4ff; font-weight:700;
+}
+.acc[open] .acc-sum:after{content:"–"}
+.acc-body{
+  padding:14px 18px 18px;
+  color:#b7c3d6;
+}
+.acc-body ul{margin:8px 0 0 18px}
+.acc-body p{margin:0 0 10px}
+</style>
