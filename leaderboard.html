@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Leaderboard – Ultimate Chess</title>
-<link rel="stylesheet" href="/ultimate_chess/assets/css/styles.css">
+<link rel="stylesheet" href="/assets/css/styles.css">
 
 <header class="header">
   <h1 class="logo">Ultimate Chess</h1>
@@ -50,9 +50,7 @@ async function loadLB(){
     const res = await r.json();
     if(!res.success){ msg.className='msg err'; msg.textContent=res.message||'Failed to load leaderboard'; return; }
 
-    // API returns {players:[...]} (fallback to rows if older)
     let rows = res.players || res.rows || [];
-    // Derive matches if API didn’t provide it
     rows = rows.map(p => ({
       username: p.username,
       elo: Number(p.elo ?? 1200),
@@ -61,7 +59,6 @@ async function loadLB(){
       matches: Number(p.matches ?? ((Number(p.wins ?? 0)) + (Number(p.losses ?? 0))))
     }));
 
-    // Ensure order by Elo desc, tie-break by wins desc, then username asc
     rows.sort((a,b)=> b.elo - a.elo || b.wins - a.wins || a.username.localeCompare(b.username));
 
     const top = rows.slice(0,10);

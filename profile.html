@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Profile – Ultimate Chess</title>
-<link rel="stylesheet" href="/ultimate_chess/assets/css/styles.css">
+<link rel="stylesheet" href="/assets/css/styles.css">
 
 <header class="header">
   <h1 class="logo">Ultimate Chess</h1>
@@ -24,8 +24,8 @@
 
     <div class="form">
       <label class="input"><input id="pf-username" readonly></label>
-<label class="input"><input id="pf-email" type="email" readonly></label>
-<label class="input"><input id="pf-elo" readonly placeholder="Elo Rating"></label>
+      <label class="input"><input id="pf-email" type="email" readonly></label>
+      <label class="input"><input id="pf-elo" readonly placeholder="Elo Rating"></label>
       <div style="display:flex;gap:12px;flex-wrap:wrap">
         <div class="feature-card" style="flex:1">
           <h3>Matches</h3><p id="pf-matches">0</p>
@@ -67,7 +67,6 @@
   document.getElementById('pf-wins').textContent = data.user.wins ?? 0;
   document.getElementById('pf-losses').textContent = data.user.losses ?? 0;
 })();
-
 
 document.getElementById('pwdForm').addEventListener('submit', async (e)=>{
   e.preventDefault();
