@@ -1,6 +1,4 @@
 <?php
-// Railway-ready DB + sessions. Env-only, no hardcoded secrets.
-
 // 1) Read env and fail fast if missing
 $DB_HOST = getenv('MYSQLHOST');
 $DB_PORT = getenv('MYSQLPORT');

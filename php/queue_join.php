@@ -1,12 +1,4 @@
 <?php
-// File: php/queue_join.php
-// Behavior:
-// 1) On click, enqueue the user.
-// 2) If an opponent is already queued, atomically:
-//    - Remove ANY existing active game involving either user (and its moves)
-//    - Create ONE new match (first-in-queue = White, later clicker = Black)
-//    - Remove both queue rows
-// 3) Return JSON for the client. Polling on play.html will show the board.
 
 header('Content-Type: application/json');
 require __DIR__ . '/config.php';
@@ -16,12 +8,12 @@ if (empty($_SESSION['uid'])) { echo json_encode(['success'=>false,'message'=>'un
 $uid = (int)$_SESSION['uid'];
 
 try {
-  $INIT_MS   = 15 * 60 * 1000; // 900000 per side
+  $INIT_MS   = 15 * 60 * 1000; 
   $START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1';
 
   $pdo->beginTransaction();
 
-  // Enqueue caller (idempotent if match_queue.user_id is UNIQUE/PK)
+  // Enqueue caller 
   $pdo->prepare('INSERT IGNORE INTO match_queue (user_id, queued_at) VALUES (?, NOW())')->execute([$uid]);
 
   // Lock my row and read queued_at
@@ -83,7 +75,7 @@ try {
     $delMatches->execute($oldIds);
   }
 
-  // === CREATE the new match (first-in-queue = White) ===
+  // CREATE the new match
   $whiteId = $u1;
   $blackId = $u2;
 
@@ -107,7 +99,7 @@ try {
     'queued'   => false,
     'matched'  => true,
     'match_id' => $matchId,
-    'color'    => 'b' // later joiner
+    'color'    => 'b'
   ]);
 } catch (Throwable $e) {
   if ($pdo->inTransaction()) $pdo->rollBack();

@@ -1,6 +1,4 @@
 <?php
-// File: php/game_state.php
-// Returns current user's queue status and, if present, the latest match.
 
 header('Content-Type: application/json');
 require __DIR__ . '/config.php';

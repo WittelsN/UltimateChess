@@ -24,7 +24,6 @@ try{
     echo json_encode(['success'=>false]); exit;
   }
 
-  // Idempotent: if already finished, return current result
   if(($m['status'] ?? '') === 'finished'){
     $pdo->rollBack();
     echo json_encode(['success'=>true,'already_finished'=>true,'result'=>$m['result'] ?? null,'winner_id'=>$m['winner_id'] ?? null]);

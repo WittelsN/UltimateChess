@@ -16,9 +16,6 @@ if ($p !== $c) {
   respond(false, 'passwords do not match', '../login.html?reg=ok', '../register.html?err=');
 }
 
-// Ensure table has a 'username' column. If your table uses 'name', rename it once:
-// ALTER TABLE users CHANGE name username VARCHAR(100) NOT NULL;
-
 try {
   $st = $pdo->prepare('SELECT 1 FROM users WHERE username=? OR email=?');
   $st->execute([$u, $e]);

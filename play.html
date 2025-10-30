@@ -225,7 +225,6 @@ async function pollOnce(force){
 
   const m = res.match;
   if(!m){
-    // if we were in a game before and it vanished -> send to home
     if (matchId) { location.href = 'index.html'; return; }
 
     const queuedLike = hardQueued || res.queued || (Date.now() < queueUiLockUntil);

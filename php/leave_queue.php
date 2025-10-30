@@ -1,5 +1,4 @@
 <?php
-// File: leave_queue.php
 header('Content-Type: application/json');
 require __DIR__ . '/config.php';
 

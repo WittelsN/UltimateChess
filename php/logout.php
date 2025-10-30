@@ -1,5 +1,4 @@
 <?php
-// File: logout.php
 require __DIR__ . '/config.php';
 if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 
@@ -29,6 +28,5 @@ if (ini_get('session.use_cookies')) {
 }
 session_destroy();
 
-// ABSOLUTE redirect to your app root login page
 header('Location: /ultimate_chess/login.html', true, 302);
 exit;
